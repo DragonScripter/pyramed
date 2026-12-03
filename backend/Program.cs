@@ -132,7 +132,12 @@ builder.Services.AddDbContext<AuditDbContext>(o =>
     o.UseNpgsql(builder.Configuration.GetConnectionString("Default"))); 
 
 builder.Services.AddScoped<IAuditLogRepository, AuditLogRepository>();
+builder.Services.AddScoped<IStaffUserResolver, SupabaseStaffUserResolver>();
 builder.Services.AddScoped<PatientAuditFilter>();
+builder.Services.AddSingleton<IClinicalRuleStore, ClinicalRuleStore>();
+builder.Services.AddControllers()
+    .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(
+        new System.Text.Json.Serialization.JsonStringEnumConverter()));
 // Configure CORS for React
 builder.Services.AddCors(options =>
 {
