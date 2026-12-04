@@ -45,7 +45,11 @@ const subscribeToDemoVitals = (onUpdate) => {
   return () => window.clearInterval(intervalId)
 }
 
-function BedsideChart({ defaultPatientId, demoTelemetry = false }) {
+function BedsideChart({
+  defaultPatientId,
+  demoTelemetry = false,
+  publicDemo = false,
+}) {
   const [alarmState, setAlarmState] = useState({
     isAlarmActive: false,
     violations: [],
@@ -69,7 +73,7 @@ function BedsideChart({ defaultPatientId, demoTelemetry = false }) {
   const { id } = useParams()
 
   // Use the URL ID, or fall back to the default patient ID
-  const patientId = id ?? defaultPatientId
+  const patientId = publicDemo ? null : (id ?? defaultPatientId)
   const latestPatientVital = usePatientVitals(demoTelemetry ? null : patientId)
   const { evaluation } = useCdsEvaluation(demoTelemetry ? null : patientId)
   return (
@@ -89,15 +93,17 @@ function BedsideChart({ defaultPatientId, demoTelemetry = false }) {
         </span>
       </header>
 
-      <section
-        className="bedside-chart__patient"
-        aria-label="Patient demographics"
-      >
-        <PatientDemographicsCard
-          patientId={patientId}
-          onConnectionChange={setIsPatientConnected}
-        />
-      </section>
+      {!publicDemo && (
+        <section
+          className="bedside-chart__patient"
+          aria-label="Patient demographics"
+        >
+          <PatientDemographicsCard
+            patientId={patientId}
+            onConnectionChange={setIsPatientConnected}
+          />
+        </section>
+      )}
 
       <section
         className="bedside-chart__telemetry"
@@ -143,6 +149,10 @@ function App() {
           <Route path="/" element={<WelcomePage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/not-authorized" element={<NotAuthorized />} />
+          <Route
+            path="/demo"
+            element={<BedsideChart demoTelemetry={true} publicDemo={true} />}
+          />
 
           <Route element={<ProtectedRoute />}>
             <Route path="/bedside" element={<BedsideChart defaultPatientId={patientId} />} />
