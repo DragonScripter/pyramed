@@ -32,7 +32,9 @@ public sealed class AuditLogRepository(AuditDbContext db) : IAuditLogRepository
                 PrevHash = prevHash,
                 EntryHash = AuditHasher.Compute(
                     r.UserId, r.UserName, r.UserRole, r.PatientId,
-                    r.Action, timestamp, fieldsJson, prevHash)
+                    r.Action, timestamp, fieldsJson, prevHash),
+                IsDemo = r.IsDemo,
+                ScenarioId = r.ScenarioId
             };
 
             db.AuditLog.Add(entry);

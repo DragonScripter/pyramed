@@ -14,6 +14,8 @@ public sealed class AuditLogEntry
     public required string ChangedFieldsJson { get; init; } // field NAMES only, never values (avoids copying PHI)
     public required string PrevHash { get; init; }
     public required string EntryHash { get; init; }
+    public bool IsDemo { get; init; }
+    public Guid? ScenarioId { get; init; }
 }
 
 public sealed record AuditAppendRequest(
@@ -22,6 +24,8 @@ public sealed record AuditAppendRequest(
     string UserRole,
     string PatientId,
     AuditAction Action,
-    IReadOnlyList<string>? ChangedFields = null);
+    IReadOnlyList<string>? ChangedFields = null,
+    bool IsDemo = false,
+    Guid? ScenarioId = null);
 
 public sealed record ChainVerification(bool IsValid, long? FirstBadEntryId);
