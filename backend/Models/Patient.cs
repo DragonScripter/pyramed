@@ -23,5 +23,9 @@ namespace PyraMed.Api.Models
 
         [Column("avatar_url")]
         public string? AvatarUrl { get; set; }
+
+        [Column("is_demo")] public bool IsDemo { get; set; }
+        [Column("scenario_id")] public Guid? ScenarioId { get; set; }
+        [Column("bed")] public string? Bed { get; set; }
     }
 }

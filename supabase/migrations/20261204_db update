@@ -1,0 +1,29 @@
+begin;
+
+create table public.scenarios (
+  scenario_id  uuid primary key default gen_random_uuid(),
+  patient_id   uuid references public.patients(patient_id),
+  current_beat integer not null default 0 check (current_beat between 0 and 4),
+  created_at   timestamptz not null default now()
+);
+
+alter table public.patients
+  add column is_demo boolean not null default false,
+  add column scenario_id uuid,
+  add column bed text;
+
+alter table public.vitals
+  add column is_demo boolean not null default false,
+  add column scenario_id uuid;
+
+alter table public.alerts
+  add column is_demo boolean not null default false,
+  add column scenario_id uuid;
+
+alter table public."AuditLog"
+  add column is_demo boolean not null default false,
+  add column scenario_id uuid;
+
+alter table public.scenarios enable row level security;
+
+commit;
