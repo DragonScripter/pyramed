@@ -125,6 +125,9 @@ builder.Services.AddDbContext<AuditDbContext>(o =>
 
 builder.Services.AddScoped<IAuditLogRepository, AuditLogRepository>();
 builder.Services.AddScoped<PatientAuditFilter>();
+//ticket 30
+builder.Services.AddScoped<IScenarioResetStore, SupabaseScenarioResetStore>();
+builder.Services.AddScoped<ScenarioResetService>();
 // Configure CORS for React
 builder.Services.AddCors(options =>
 {
