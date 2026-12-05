@@ -20,5 +20,8 @@ namespace PyraMed.Api.Models
 
         [Column("recorded_at")]
         public DateTime RecordedAt { get; set; }
+
+        [Column("is_demo")] public bool IsDemo { get; set; }
+        [Column("scenario_id")] public Guid? ScenarioId { get; set; }
     }
 }
