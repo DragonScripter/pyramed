@@ -19,6 +19,8 @@ export const PERMISSIONS = Object.freeze({
   AUDIT_READ: 'audit.read',
   ROLES_READ: 'roles.read',
   ROLES_WRITE: 'roles.write',
+  USERS_READ: 'users.read',
+  USERS_WRITE: 'users.write',
 });
 
 // Human-readable metadata for the administrator interface.
@@ -70,6 +72,8 @@ export const ROLE_PERMISSIONS = Object.freeze({
     PERMISSIONS.AUDIT_READ,
     PERMISSIONS.ROLES_READ,
     PERMISSIONS.ROLES_WRITE,
+    PERMISSIONS.USERS_READ,
+    PERMISSIONS.USERS_WRITE,
   ]),
 });
 

@@ -27,6 +27,7 @@ function HamburgerMenu({ patientId }) {
     { label: 'Body Composition Dashboard', to: '/body-composition' },
     { label: 'Clinical Analyst Terminal', to: '/clinical-analyst' },
     { label: 'Role Management', to: '/admin/roles', permission: PERMISSIONS.ROLES_WRITE },
+    { label: 'User Management', to: '/admin/users', permission: PERMISSIONS.USERS_READ },
   ]
 
   const visibleItems = items.filter((item) => {

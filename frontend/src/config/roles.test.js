@@ -24,6 +24,8 @@ describe('role permission mapping', () => {
       'audit.read',
       'roles.read',
       'roles.write',
+      'users.read',
+      'users.write',
     ])
   })
 
@@ -58,5 +60,7 @@ describe('role permission mapping', () => {
     expect(hasPermission(ROLES.ADMINISTRATOR, PERMISSIONS.ROLES_READ)).toBe(true)
     expect(hasPermission(ROLES.ADMINISTRATOR, PERMISSIONS.ROLES_WRITE)).toBe(true)
     expect(hasPermission(ROLES.ADMINISTRATOR, PERMISSIONS.RULES_WRITE)).toBe(true)
+    expect(hasPermission(ROLES.ADMINISTRATOR, PERMISSIONS.USERS_READ)).toBe(true)
+    expect(hasPermission(ROLES.ADMINISTRATOR, PERMISSIONS.USERS_WRITE)).toBe(true)
   })
 })

@@ -83,4 +83,16 @@ describe('LoginPage', () => {
       password: 'secret',
     })
   })
+
+  it('uses the normal login flow for a selected demo persona', async () => {
+    login.mockResolvedValue({ id: 'admin-1', role: 'Administrator' })
+    renderLogin()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Log in as Administrator' }))
+
+    await waitFor(() => expect(login).toHaveBeenCalledWith({
+      email: 'admin@pyramed.demo',
+      password: 'Pikachu54!',
+    }))
+  })
 })
