@@ -59,6 +59,9 @@ describe('telemetry route navigation', () => {
     fireEvent.click(screen.getByRole('link', { name: 'Live Bedside Chart' }))
 
     expect(screen.getAllByText('--')).toHaveLength(2)
+    expect(screen.getByRole('note', { name: 'Simulation data notice' })).toHaveTextContent(
+      'Simulated data only',
+    )
   })
 
   it('shows and clears alert evidence from the demo telemetry stream', async () => {
