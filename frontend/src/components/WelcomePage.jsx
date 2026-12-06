@@ -76,10 +76,17 @@ export default function WelcomePage() {
           <p className="welcome-tagline">
             A hospital operations simulator that shows how healthcare software
             systems work together, and what happens when one of them changes.
-          </p>
-          <div className="welcome-cta">
-            <Link to="/login" className="btn btn-primary">Log in</Link>
-            <Link to="/register" className="btn btn-secondary">Register</Link>
+            </p>
+            <div className="welcome-cta">
+            <Link to="/demo" className="btn btn-primary">
+              Try the simulation
+            </Link>
+            <Link to="/login" className="btn btn-secondary">
+              Log in
+            </Link>
+            <Link to="/registration" className="btn btn-secondary">
+              Register
+            </Link>
           </div>
         </section>
 
