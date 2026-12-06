@@ -24,6 +24,7 @@ import RoleManagement from './pages/RoleManagement'
 import ProtectedRoute from './components/ProtectedRoute'
 import NotAuthorized from './pages/NotAuthorized'
 import AccessLedger from './pages/AccessLedger'
+import SimulationDataBanner from './components/SimulationDataBanner'
 import { PERMISSIONS, ROLES } from './config/roles'
 const demoVitals = [
   { heartRate: 72, spO2: 98 },
@@ -144,6 +145,7 @@ function App() {
   return (
     <ActivityLogProvider>
       <ToastProvider>
+        <SimulationDataBanner />
         <HamburgerMenu patientId={patientId} />
         <Routes>
           <Route path="/" element={<WelcomePage />} />
