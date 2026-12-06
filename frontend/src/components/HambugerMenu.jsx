@@ -28,6 +28,7 @@ function HamburgerMenu({ patientId }) {
     { label: 'Clinical Analyst Terminal', to: '/clinical-analyst' },
     { label: 'Patient Access Ledger', to: '/access-ledger', permission: PERMISSIONS.ROLES_WRITE },
     { label: 'Role Management', to: '/admin/roles', permission: PERMISSIONS.ROLES_WRITE },
+    { label: 'User Management', to: '/admin/users', permission: PERMISSIONS.USERS_READ },
   ]
 
   const visibleItems = items.filter((item) => {

@@ -109,8 +109,59 @@
   opacity: 0.7;
 }
 
+.demo-personas {
+  border-top: 1px solid #d7e4e9;
+  margin-top: 28px;
+  padding-top: 24px;
+}
+
+.demo-personas h2 {
+  color: #123b5d;
+  font-size: 1rem;
+  margin: 0;
+}
+
+.demo-personas p {
+  color: #526b7a;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  margin: 8px 0 14px;
+}
+
+.demo-personas__actions {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.demo-personas__button {
+  background: #f1f7f8;
+  border: 1px solid #a8c9cf;
+  border-radius: 6px;
+  color: #123b5d;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  min-height: 40px;
+  padding: 8px;
+}
+
+.demo-personas__button:hover:not(:disabled) {
+  background: #dceff1;
+}
+
+.demo-personas__button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
 @media (max-width: 480px) {
   .login-card {
     padding: 28px 24px;
+  }
+
+  .demo-personas__actions {
+    grid-template-columns: 1fr;
   }
 }

@@ -23,6 +23,7 @@ import './App.css'
 import RoleManagement from './pages/RoleManagement'
 import ProtectedRoute from './components/ProtectedRoute'
 import NotAuthorized from './pages/NotAuthorized'
+import UserManagement from './pages/UserManagement'
 import AccessLedger from './pages/AccessLedger'
 import SimulationDataBanner from './components/SimulationDataBanner'
 import { PERMISSIONS, ROLES } from './config/roles'
@@ -173,6 +174,10 @@ function App() {
           <Route element={<ProtectedRoute allowedRoles={[ROLES.ADMINISTRATOR]} requiredPermission={PERMISSIONS.ROLES_WRITE} />}>
             <Route path="/admin/roles" element={<RoleManagement />} />
             <Route path="/access-ledger" element={<AccessLedger />} />
+          </Route>
+
+          <Route element={<ProtectedRoute requiredPermission={PERMISSIONS.USERS_READ} />}>
+            <Route path="/admin/users" element={<UserManagement />} />
           </Route>
 
           <Route path="*" element={<p>Page not found</p>} />
