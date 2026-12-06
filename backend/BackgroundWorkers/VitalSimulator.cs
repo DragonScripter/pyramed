@@ -1,8 +1,9 @@
 
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.DependencyInjection;
 using PyraMed.Api.Models;
+using backend.Services;
 
 namespace backend.BackgroundWorkers;
 
@@ -30,37 +31,31 @@ public class VitalSimulator : BackgroundService
             {
                 using var scope = _scopeFactory.CreateScope();
 
-                var supabase = scope.ServiceProvider
-                    .GetRequiredService<Supabase.Client>();
+                var supabase = scope.ServiceProvider.GetRequiredService<Supabase.Client>();
+                var pipeline = scope.ServiceProvider.GetRequiredService<IVitalSimulationPipeline>();
 
                 // Retrieve admitted patients from Supabase
                 var response = await supabase
                     .From<Patient>()
-                    .Where(p => p.Status == "Admitted")
+                    .Where(p => p.Status == "Admitted" && !p.IsDemo)
                     .Get();
 
                 var patients = response.Models;
 
-                // Generate simulated vital signs
-                var vitalRecords = patients.Select(patient =>
-                    new VitalRecord
-                    {
-                        PatientId = patient.PatientId,
-                        HeartRate = Random.Shared.Next(60, 141),
-                        SpO2 = Random.Shared.Next(85, 101),
-                        RecordedAt = DateTime.UtcNow
-                    }).ToList();
-
-                // Insert generated records into Supabase
-                if (vitalRecords.Count > 0)
+                if (patients.Count > 0)
                 {
-                    await supabase
-                        .From<VitalRecord>()
-                        .Insert(vitalRecords);
+                    foreach (var patient in patients)
+                    {
+                        await pipeline.SaveAndEvaluateAsync(
+                            patient,
+                            Random.Shared.Next(60, 141),
+                            Random.Shared.Next(85, 101),
+                            cancellationToken: stoppingToken);
+                    }
 
                     _logger.LogInformation(
                         "Generated vital records for {Count} patients.",
-                        vitalRecords.Count);
+                        patients.Count);
                 }
                 else
                 {

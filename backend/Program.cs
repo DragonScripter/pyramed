@@ -124,6 +124,7 @@ builder.Services.AddScoped<
 
 // Ticket 13: C# Asynchronous Patient Monitoring Engine
 builder.Services.AddHostedService<VitalSimulator>();
+builder.Services.AddScoped<IVitalSimulationPipeline, VitalSimulationPipeline>();
 //Ticket10
 builder.Services.AddSingleton<backend.Services.CdsValidationEngine>();
 builder.Services.AddScoped<IBodyCompositionService, BodyCompositionService>();
