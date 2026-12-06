@@ -134,6 +134,9 @@ builder.Services.AddDbContext<AuditDbContext>(o =>
 builder.Services.AddScoped<IAuditLogRepository, AuditLogRepository>();
 builder.Services.AddScoped<IStaffUserResolver, SupabaseStaffUserResolver>();
 builder.Services.AddScoped<PatientAuditFilter>();
+//ticket 30
+builder.Services.AddScoped<IScenarioResetStore, SupabaseScenarioResetStore>();
+builder.Services.AddScoped<ScenarioResetService>();
 builder.Services.AddSingleton<IClinicalRuleStore, ClinicalRuleStore>();
 builder.Services.AddControllers()
     .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(
