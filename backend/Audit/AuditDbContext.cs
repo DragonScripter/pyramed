@@ -20,7 +20,8 @@ public sealed class AuditDbContext(DbContextOptions<AuditDbContext> options) : D
             e.Property(x => x.TimestampUtc).HasMaxLength(40);
             e.Property(x => x.PrevHash).HasMaxLength(64);
             e.Property(x => x.EntryHash).HasMaxLength(64);
-
+            e.Property(x => x.IsDemo).HasColumnName("is_demo").HasDefaultValue(false);
+            e.Property(x => x.ScenarioId).HasColumnName("scenario_id");
             e.HasIndex(x => x.PatientId);
             e.HasIndex(x => x.EntryHash).IsUnique();
             // Two entries can never share a predecessor, so a race that would fork the chain fails loudly.
