@@ -34,11 +34,12 @@ public class VitalSimulator : BackgroundService
                 var supabase = scope.ServiceProvider.GetRequiredService<Supabase.Client>();
                 var pipeline = scope.ServiceProvider.GetRequiredService<IVitalSimulationPipeline>();
 
-                // Retrieve admitted patients from Supabase
+                // Retrieve admitted patients, excluding demo patients.
                 var response = await supabase
                     .From<Patient>()
-                    .Where(p => p.Status == "Admitted" && !p.IsDemo)
-                    .Get();
+                    .Filter("status", Postgrest.Constants.Operator.Equals, "Admitted")
+                    .Filter("is_demo", Postgrest.Constants.Operator.Equals, "false")
+                    .Get(stoppingToken);
 
                 var patients = response.Models;
 
@@ -75,7 +76,7 @@ public class VitalSimulator : BackgroundService
                     "An error occurred while simulating patient vitals.");
             }
 
-                        // Wait 3 seconds before the next simulation cycle
+            // Wait 3 seconds before the next simulation cycle
             try
             {
                 await Task.Delay(
