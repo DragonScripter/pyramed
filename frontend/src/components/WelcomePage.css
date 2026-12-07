@@ -328,3 +328,16 @@
     align-items: start;
   }
 }
+.welcome-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.welcome-nav-button {
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
