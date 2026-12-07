@@ -25,11 +25,28 @@ export async function login({ email, password }) {
   }
 
   const payload = await response.json().catch(() => null)
-  if (!payload?.accessToken || !payload?.expiresAt || !payload?.user) {
+  if (!payload?.accessToken || !payload?.expiresIn) {
     throw new AuthApiError('The server returned an invalid login response.', 500)
   }
 
-  return payload
+  // The API returns expiresIn (seconds), but the app expects an absolute expiresAt.
+  const expiresAt = new Date(Date.now() + payload.expiresIn * 1000).toISOString()
+
+  // Fetch the user with the new token. Pass it explicitly, because the session
+  // isn't saved yet. apiFetch accepts an accessToken option.
+  const userResponse = await apiFetch('/api/users/me', {
+    accessToken: payload.accessToken,
+    handleUnauthorized: false,
+  })
+  if (!userResponse.ok) {
+    throw new AuthApiError(await readErrorMessage(userResponse), userResponse.status)
+  }
+  const user = await userResponse.json().catch(() => null)
+  if (!user) {
+    throw new AuthApiError('The server returned an invalid login response.', 500)
+  }
+
+  return { ...payload, expiresAt, user }
 }
 
 export async function logout() {
