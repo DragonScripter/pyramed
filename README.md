@@ -69,6 +69,15 @@ Never commit these files.
 - **Frontend:** copy `frontend/.env.example` to `frontend/.env` and fill in the values.
 - **Backend:** copy `backend/appsettings.Example.json` to `backend/appsettings.Development.json` and fill in the values.
 
+### Docker deployment
+Copy the root `.env.example` to `.env` and set the frontend, backend, and Cloudflare Tunnel values. The frontend Supabase URL and public anon key are embedded in its static build; keep server-side keys in backend variables only. Configure the Cloudflare Tunnel public hostname to route to `http://web:80`, then start the services with:
+
+```bash
+docker compose up --build
+```
+
+Only the Cloudflare Tunnel provides external ingress; the API and web services have no published host ports.
+
 ### Start the app
 In two terminals:
 
