@@ -12,13 +12,16 @@ public class PatientController : ControllerBase
  {
     private readonly Supabase.Client _supabase;
     private readonly ClinicalRules _clinicalRules;
+    private readonly ILogger<PatientController> _logger;
 
     public PatientController(
         Supabase.Client supabase,
-        ClinicalRules clinicalRules)
+        ClinicalRules clinicalRules,
+        ILogger<PatientController> logger)
     {
         _supabase = supabase;
         _clinicalRules = clinicalRules;
+        _logger = logger;
     }
 
     public class CreatePatientRequest
@@ -135,8 +138,9 @@ public class PatientController : ControllerBase
 
         return Ok(patients);
     }
-    catch (Exception)
+    catch (Exception ex)
     {
+        _logger.LogError(ex, "Failed to retrieve patients from Supabase.");
         return StatusCode(500, new { message = "An error occurred while retrieving patients." });
     }
 }

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
+import { apiFetch } from '../api';
 import {
   Alert,
   Card,
@@ -10,8 +11,6 @@ import {
   Stack,
   Typography,
 } from '@mui/material';
-
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? '';
 
 const PatientDemographicsCard = ({ patientId, onConnectionChange }) => {
   const [patientData, setPatientData] = useState(null);
@@ -34,8 +33,8 @@ const PatientDemographicsCard = ({ patientId, onConnectionChange }) => {
       setPatientData(null);
 
       try {
-        const response = await fetch(
-          `${API_BASE_URL}/api/patient/${encodeURIComponent(patientId)}`,
+        const response = await apiFetch(
+          `/api/patient/${encodeURIComponent(patientId)}`,
           { signal: controller.signal }
         );
 

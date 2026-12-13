@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import PropTypes from 'prop-types'
-
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? ''
+import { apiFetch } from '../api'
 const REFRESH_INTERVAL_MS = 15_000
 
 const formatStability = (value) =>
@@ -16,7 +15,7 @@ function OperationsMetricsPanel({ refreshIntervalMs = REFRESH_INTERVAL_MS }) {
 
     const loadMetrics = async () => {
       try {
-        const response = await fetch(`${API_BASE_URL}/api/operations/metrics`, {
+        const response = await apiFetch('/api/operations/metrics', {
           signal: controller.signal,
         })
 

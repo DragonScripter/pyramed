@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? '';
+import { apiFetch } from '../api';
 
 export default function useBodyComposition(patientId, from, to) {
   const [result, setResult] = useState({ key: null, data: [], error: null });
@@ -20,8 +19,8 @@ export default function useBodyComposition(patientId, from, to) {
     if (to) params.set('to', `${to}T23:59:59`);
     const qs = params.toString();
 
-    fetch(
-      `${API_BASE_URL}/api/patients/${patientId}/body-composition${qs ? `?${qs}` : ''}`,
+    apiFetch(
+      `/api/patients/${patientId}/body-composition${qs ? `?${qs}` : ''}`,
       { signal: controller.signal },
     )
       .then(async (res) => {

@@ -1,6 +1,7 @@
 
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { apiFetch } from '../api'
 import './Registration.css'
 
 function Registration() {
@@ -33,7 +34,7 @@ function Registration() {
 
     // Validation passed, send patient information to the backend
     try {
-      const response = await fetch('http://localhost:5019/api/patient', {
+      const response = await apiFetch('/api/patient', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

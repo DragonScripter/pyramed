@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
+import { apiFetch } from '../api'
 import useBodyComposition from '../hooks/useBodyComposition'
 import BodyCompositionResults from '../components/BodyCompositionResults'
 import './BodyCompositionDashboard.css'
-
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? ''
 
 const TIME_RANGES = [
   { value: '7d', label: 'Last 7 days' },
@@ -46,7 +45,7 @@ function BodyCompositionDashboard() {
 
     const loadPatients = async () => {
       try {
-        const response = await fetch(`${API_BASE_URL}/api/patient?limit=100`, {
+        const response = await apiFetch('/api/patient?limit=100', {
           signal: controller.signal,
         })
 

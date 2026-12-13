@@ -4,10 +4,12 @@ import '@testing-library/jest-dom/vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { setAccessToken } from '../auth/authSession';
 import PatientList from './PatientList';
 
 afterEach(() => {
   cleanup();
+  setAccessToken(null);
   vi.unstubAllGlobals();
 });
 
@@ -29,6 +31,7 @@ const renderPatientList = (patients) => {
 
 describe('PatientList', () => {
   it('shows patient details, avatar, triage status, and the patient detail link', async () => {
+    setAccessToken('signed-token');
     const patient = {
       patientId: 'patient-123',
       name: 'Ada Lovelace',
@@ -41,6 +44,7 @@ describe('PatientList', () => {
     renderPatientList([patient]);
 
     expect(await screen.findByText(patient.name)).toBeInTheDocument();
+    expect(fetch.mock.calls[0][1].headers.get('Authorization')).toBe('Bearer signed-token');
     expect(screen.getByText('Age: 42 · Admission status: Admitted')).toBeInTheDocument();
     expect(screen.getByRole('img', { name: 'Ada Lovelace avatar' })).toHaveAttribute(
       'src',
