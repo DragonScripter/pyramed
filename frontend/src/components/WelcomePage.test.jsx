@@ -40,6 +40,19 @@ describe('WelcomePage', () => {
     ).toBeInTheDocument()
   })
 
+  it('keeps the simulation CTA on the public demo route', () => {
+    render(
+      <MemoryRouter>
+        <WelcomePage />
+      </MemoryRouter>,
+    )
+
+    expect(screen.getByRole('link', { name: 'Try the simulation' })).toHaveAttribute(
+      'href',
+      '/demo',
+    )
+  })
+
   it('renders team credits with names and responsibilities', () => {
     render(
       <MemoryRouter>

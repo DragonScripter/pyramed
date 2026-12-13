@@ -1,11 +1,15 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../supabaseClient';
 
+const emptyState = (patientId) => ({
+	patientId,
+	payload: null,
+	status: patientId ? 'connecting' : 'idle',
+	error: null,
+});
+
 const usePatientVitals = (activePatientId) => {
-	const [latestVital, setLatestVital] = useState({
-		patientId: activePatientId,
-		payload: null,
-	});
+	const [latestVital, setLatestVital] = useState(() => emptyState(activePatientId));
 
 	useEffect(() => {
 		if (!activePatientId) {
@@ -14,6 +18,18 @@ const usePatientVitals = (activePatientId) => {
 
 		let isActive = true;
 		let receivedRealtimeUpdate = false;
+
+
+		const updateVital = (changes) => {
+			if (!isActive) return;
+			setLatestVital((current) => ({
+				...(current.patientId === activePatientId
+					? current
+					: emptyState(activePatientId)),
+				...changes,
+			}));
+		};
+
 		const channel = supabase
 			.channel(`vitals-${activePatientId}`)
 			.on(
@@ -24,12 +40,24 @@ const usePatientVitals = (activePatientId) => {
 					table: 'vitals',
 					filter: `patient_id=eq.${activePatientId}`,
 				},
-				(payload) => {
+				(change) => {
 					receivedRealtimeUpdate = true;
-					setLatestVital({ patientId: activePatientId, payload });
+
+					updateVital({ payload: change.new });
 				}
 			)
 			.subscribe((status, error) => {
+				const nextStatus = {
+					SUBSCRIBED: 'connected',
+					CHANNEL_ERROR: 'error',
+					TIMED_OUT: 'error',
+					CLOSED: 'disconnected',
+				}[status];
+
+				if (nextStatus) {
+					updateVital({ status: nextStatus, error: error ?? null });
+				}
+
 				if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
 					console.error('Supabase vitals subscription failed:', error ?? status);
 				}
@@ -49,8 +77,8 @@ const usePatientVitals = (activePatientId) => {
 					console.error('Could not load the latest patient vital:', error);
 					return;
 				}
-				if (isActive && !receivedRealtimeUpdate && data) {
-					setLatestVital({ patientId: activePatientId, payload: data });
+				if (!receivedRealtimeUpdate && data) {
+					updateVital({ payload: data });
 				}
 			} catch (error) {
 				if (isActive) {
@@ -67,9 +95,10 @@ const usePatientVitals = (activePatientId) => {
 		};
 	}, [activePatientId]);
 
-	return latestVital.patientId === activePatientId
-		? latestVital.payload
-		: null;
+	const isCurrent = latestVital.patientId === activePatientId;
+	const { payload, status, error } = isCurrent ? latestVital : emptyState(activePatientId);
+
+	return { payload, status: activePatientId ? status : 'idle', error: activePatientId ? error : null };
 };
 
 export default usePatientVitals;
