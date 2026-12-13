@@ -4,7 +4,6 @@
 import { useEffect, useState } from 'react';
 import { apiFetch } from '../api';
 import PropTypes from 'prop-types';
-import { apiFetch } from '../api';
 import {
   Alert,
   Card,
