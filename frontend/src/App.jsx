@@ -26,6 +26,7 @@ import NotAuthorized from './pages/NotAuthorized'
 import UserManagement from './pages/UserManagement'
 import AccessLedger from './pages/AccessLedger'
 import SimulationDataBanner from './components/SimulationDataBanner'
+import ScenarioRunner from './components/ScenarioRunner'
 import { PERMISSIONS, ROLES } from './config/roles'
 const demoVitals = [
   { heartRate: 72, spO2: 98 },
@@ -169,6 +170,7 @@ function App() {
             <Route path="/profile" element={<UserProfile />} />
             <Route path="/patients" element={<PatientList />} />
             <Route path="/patients/:id" element={<BedsideChart defaultPatientId={patientId} />} />
+            <Route path="/scenario" element={<ScenarioRunner />} />
             <Route path="/demo-telemetry" element={<BedsideChart defaultPatientId={patientId} demoTelemetry={true} />} />
             <Route path="/body-composition" element={<BodyCompositionDashboard />} />
             <Route path="/clinical-analyst" element={<ClinicalAnalystTerminal />} />

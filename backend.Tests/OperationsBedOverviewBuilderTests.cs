@@ -16,7 +16,7 @@ public sealed class OperationsBedOverviewBuilderTests
     {
         var patients = new[]
         {
-            new Patient { PatientId = BeaId, Name = "Bea", Status = "Admitted" },
+            new Patient { PatientId = BeaId, Name = "Bea", Status = "Admitted", Bed = "Demo-01" },
             new Patient { PatientId = ChrisId, Name = "Chris", Status = "Admitted" },
             new Patient { PatientId = AliceId, Name = "Alice", Status = "Discharged" }
         };
@@ -38,6 +38,7 @@ public sealed class OperationsBedOverviewBuilderTests
         Assert.Equal(87, alice.SpO2);
 
         Assert.Equal("Stable", result.Beds[1].MonitoringStatus);
+        Assert.Equal("Demo-01", result.Beds[1].BedLabel);
         Assert.Equal("No telemetry", result.Beds[2].MonitoringStatus);
         Assert.Null(result.Beds[2].HeartRate);
     }

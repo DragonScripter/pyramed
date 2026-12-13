@@ -1,18 +1,34 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../supabaseClient';
 
+const emptyState = (patientId) => ({
+	patientId,
+	payload: null,
+	status: patientId ? 'connecting' : 'idle',
+	error: null,
+});
+
 const usePatientVitals = (activePatientId) => {
-	const [latestVital, setLatestVital] = useState({
-		patientId: activePatientId,
-		payload: null,
-		status: activePatientId ? 'connecting' : 'idle',
-		error: null,
-	});
+	const [latestVital, setLatestVital] = useState(() => emptyState(activePatientId));
 
 	useEffect(() => {
 		if (!activePatientId) {
 			return undefined;
 		}
+
+		let isActive = true;
+		let receivedRealtimeUpdate = false;
+
+
+		const updateVital = (changes) => {
+			if (!isActive) return;
+			setLatestVital((current) => ({
+				...(current.patientId === activePatientId
+					? current
+					: emptyState(activePatientId)),
+				...changes,
+			}));
+		};
 
 		const channel = supabase
 			.channel(`vitals-${activePatientId}`)
@@ -24,12 +40,11 @@ const usePatientVitals = (activePatientId) => {
 					table: 'vitals',
 					filter: `patient_id=eq.${activePatientId}`,
 				},
-				(payload) =>
-					setLatestVital((current) => ({
-						...current,
-						patientId: activePatientId,
-						payload,
-					}))
+				(change) => {
+					receivedRealtimeUpdate = true;
+
+					updateVital({ payload: change.new });
+				}
 			)
 			.subscribe((status, error) => {
 				const nextStatus = {
@@ -40,12 +55,7 @@ const usePatientVitals = (activePatientId) => {
 				}[status];
 
 				if (nextStatus) {
-					setLatestVital((current) => ({
-						...current,
-						patientId: activePatientId,
-						status: nextStatus,
-						error: error ?? null,
-					}));
+					updateVital({ status: nextStatus, error: error ?? null });
 				}
 
 				if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
@@ -53,20 +63,42 @@ const usePatientVitals = (activePatientId) => {
 				}
 			});
 
+		const loadLatestVital = async () => {
+			try {
+				const { data, error } = await supabase
+					.from('vitals')
+					.select('*')
+					.eq('patient_id', activePatientId)
+					.order('recorded_at', { ascending: false })
+					.limit(1)
+					.maybeSingle();
+
+				if (error) {
+					console.error('Could not load the latest patient vital:', error);
+					return;
+				}
+				if (!receivedRealtimeUpdate && data) {
+					updateVital({ payload: data });
+				}
+			} catch (error) {
+				if (isActive) {
+					console.error('Could not load the latest patient vital:', error);
+				}
+			}
+		};
+
+		void loadLatestVital();
+
 		return () => {
+			isActive = false;
 			void supabase.removeChannel(channel);
 		};
 	}, [activePatientId]);
 
-	return {
-		payload: latestVital.patientId === activePatientId ? latestVital.payload : null,
-		status: !activePatientId
-			? 'idle'
-			: latestVital.patientId === activePatientId
-				? latestVital.status
-				: 'connecting',
-		error: latestVital.patientId === activePatientId ? latestVital.error : null,
-	};
+	const isCurrent = latestVital.patientId === activePatientId;
+	const { payload, status, error } = isCurrent ? latestVital : emptyState(activePatientId);
+
+	return { payload, status: activePatientId ? status : 'idle', error: activePatientId ? error : null };
 };
 
 export default usePatientVitals;

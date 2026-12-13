@@ -37,7 +37,7 @@ public static class OperationsBedOverviewBuilder
         if (latestVital is null)
         {
             return new OperationsBedOverviewRow(
-                BedLabel: "Unassigned",
+                BedLabel: string.IsNullOrWhiteSpace(patient.Bed) ? "Unassigned" : patient.Bed,
                 PatientId: patient.PatientId,
                 PatientName: patient.Name,
                 AdmissionStatus: patient.Status,
@@ -53,7 +53,7 @@ public static class OperationsBedOverviewBuilder
             (latestVital.SpO2 < OperationsMetricsBuilder.SpO2AlertThreshold ? 1 : 0);
 
         return new OperationsBedOverviewRow(
-            BedLabel: "Unassigned",
+            BedLabel: string.IsNullOrWhiteSpace(patient.Bed) ? "Unassigned" : patient.Bed,
             PatientId: patient.PatientId,
             PatientName: patient.Name,
             AdmissionStatus: patient.Status,
