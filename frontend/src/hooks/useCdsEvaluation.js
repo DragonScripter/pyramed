@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
-
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? '';
+import { apiFetch } from '../api';
 
 export default function useCdsEvaluation(patientId, refreshMs = 10000) {
   const [result, setResult] = useState({ key: null, evaluation: null, error: null });
@@ -18,7 +17,7 @@ export default function useCdsEvaluation(patientId, refreshMs = 10000) {
 
     const controller = new AbortController();
 
-    fetch(`${API_BASE_URL}/api/cds/evaluate/${patientId}`, {
+    apiFetch(`/api/cds/evaluate/${patientId}`, {
       signal: controller.signal,
     })
       .then(async (res) => {

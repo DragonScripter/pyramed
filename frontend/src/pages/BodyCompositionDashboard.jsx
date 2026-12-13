@@ -1,9 +1,8 @@
-import { apiFetch } from '../api'
 import { useEffect, useMemo, useState } from 'react'
+import { apiFetch } from '../api'
 import useBodyComposition from '../hooks/useBodyComposition'
 import BodyCompositionResults from '../components/BodyCompositionResults'
 import './BodyCompositionDashboard.css'
-
 
 const TIME_RANGES = [
   { value: '7d', label: 'Last 7 days' },
@@ -46,9 +45,9 @@ function BodyCompositionDashboard() {
 
     const loadPatients = async () => {
       try {
-       const response = await apiFetch('/api/patient?limit=100', {
-  signal: controller.signal,
-})
+        const response = await apiFetch('/api/patient?limit=100', {
+          signal: controller.signal,
+        })
 
         if (!response.ok) {
           throw new Error('Patient list request failed.')

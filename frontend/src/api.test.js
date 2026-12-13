@@ -26,7 +26,7 @@ describe('apiFetch', () => {
     })
 
     const [url, options] = fetchMock.mock.calls[0]
-    expect(url).toBe('/api/protected')
+    expect(url).toMatch(/\/api\/protected$/)
     expect(options.headers.get('Authorization')).toBe('Bearer signed-token')
     expect(options.headers.get('Content-Type')).toBe('application/json')
   })

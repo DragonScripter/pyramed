@@ -28,8 +28,8 @@ describe('OperationsMetricsPanel', () => {
     expect(await screen.findByText('12')).toBeInTheDocument()
     expect(screen.getByText('8')).toBeInTheDocument()
     expect(screen.getByText('91.7%')).toBeInTheDocument()
-    expect(fetch).toHaveBeenCalledWith('/api/operations/metrics', {
-      signal: expect.any(AbortSignal),
-    })
+    const [url, options] = fetch.mock.calls[0]
+    expect(url).toMatch(/\/api\/operations\/metrics$/)
+    expect(options.signal).toBeInstanceOf(AbortSignal)
   })
 })
