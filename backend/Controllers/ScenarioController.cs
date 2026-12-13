@@ -182,7 +182,7 @@ public class ScenarioController(
                         });
                     }
 
-                    description = "Normal vitals recorded without an alert.";
+                    description = "Normal vitals (heart rate 80 bpm, SpO2 98%) recorded without an alert.";
                     break;
                 }
 
@@ -215,7 +215,7 @@ public class ScenarioController(
                         });
                     }
 
-                    description = "Abnormal heart rate recorded and alert generated.";
+                    description = "Out-of-range heart rate (131 bpm) recorded and an alert generated.";
                     break;
                 }
 
@@ -281,7 +281,8 @@ public class ScenarioController(
         return Ok(new
         {
             beat = scenario.CurrentBeat,
-            description
+            description,
+            patientId = scenario.PatientId
         });
     }
 

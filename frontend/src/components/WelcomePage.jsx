@@ -101,8 +101,11 @@ export default function WelcomePage() {
             systems work together, and what happens when one of them changes.
           </p>
           <div className="welcome-cta">
-            <Link to="/demo" className="btn btn-primary">
-              Try the simulation
+            <Link to="/scenario" className="btn btn-primary">
+              Run guided scenario
+            </Link>
+            <Link to="/demo" className="btn btn-secondary">
+              Preview telemetry
             </Link>
             <Link
               to={isAuthenticated ? "/patients" : "/login"}

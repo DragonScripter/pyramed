@@ -3,8 +3,7 @@ using System.Text.Json.Serialization;
 namespace PyraMed.Api.Models;
 
 /// <summary>
-/// Rows displayed in the Clinical Analyst bed overview. The current schema
-/// has no bed assignment field, so BedLabel is explicitly Unassigned.
+/// Rows displayed in the Clinical Analyst bed overview.
 /// </summary>
 public sealed record OperationsBedOverviewResponse(
     [property: JsonPropertyName("generatedAt")] DateTime GeneratedAt,

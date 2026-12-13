@@ -3,7 +3,6 @@ import PatientStatusBadge from './PatientStatusBadge';
 import './PatientList.css';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { apiFetch } from '../api';
 import {
   Alert,
   Avatar,
