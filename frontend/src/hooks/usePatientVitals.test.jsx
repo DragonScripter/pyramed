@@ -73,7 +73,7 @@ describe('usePatientVitals', () => {
 
 		const payload = { new: { patient_id: 'patient-123', heart_rate: 72, spo2: 98 } };
 		act(() => onPayload(payload));
-		expect(result.current.payload).toBe(payload);
+		expect(result.current.payload).toBe(payload.new);
 
 		unmount();
 		expect(supabase.removeChannel).toHaveBeenCalledWith(channel);
@@ -142,7 +142,7 @@ describe('usePatientVitals', () => {
 
 		const { result } = renderHook(() => usePatientVitals('patient-123'));
 
-		await waitFor(() => expect(result.current).toEqual(latestVital));
+		await waitFor(() => expect(result.current.payload).toEqual(latestVital));
 		expect(supabase.from).toHaveBeenCalledWith('vitals');
 	});
 });
