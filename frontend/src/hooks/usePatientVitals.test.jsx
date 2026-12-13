@@ -19,18 +19,23 @@ afterEach(() => {
 });
 
 describe('usePatientVitals', () => {
-	it('subscribes to inserts for the active patient and returns the payload', () => {
+	it('reports the realtime connection and returns inserted payloads', () => {
 		let onPayload;
+		let onSubscribe;
 		const channel = {
 			on: vi.fn((event, config, callback) => {
 				onPayload = callback;
 				return channel;
 			}),
-			subscribe: vi.fn(() => channel),
+			subscribe: vi.fn((callback) => {
+				onSubscribe = callback;
+				return channel;
+			}),
 		};
 		supabase.channel.mockReturnValue(channel);
 
 		const { result, unmount } = renderHook(() => usePatientVitals('patient-123'));
+		expect(result.current.status).toBe('connecting');
 
 		expect(supabase.channel).toHaveBeenCalledWith('vitals-patient-123');
 		expect(channel.on).toHaveBeenCalledWith(
@@ -43,13 +48,31 @@ describe('usePatientVitals', () => {
 			},
 			expect.any(Function)
 		);
+		act(() => onSubscribe('SUBSCRIBED'));
+		expect(result.current.status).toBe('connected');
 
 		const payload = { new: { patient_id: 'patient-123', heart_rate: 72, spo2: 98 } };
 		act(() => onPayload(payload));
-		expect(result.current).toBe(payload);
+		expect(result.current.payload).toBe(payload);
 
 		unmount();
 		expect(supabase.removeChannel).toHaveBeenCalledWith(channel);
+	});
+
+	it('reports realtime channel errors', () => {
+		const channel = {
+			on: vi.fn(() => channel),
+			subscribe: vi.fn((callback) => {
+				callback('CHANNEL_ERROR', 'publication unavailable');
+				return channel;
+			}),
+		};
+		supabase.channel.mockReturnValue(channel);
+
+		const { result } = renderHook(() => usePatientVitals('patient-123'));
+
+		expect(result.current.status).toBe('error');
+		expect(result.current.error).toBe('publication unavailable');
 	});
 
 	it('cleans up and resubscribes when the active patient changes', () => {
