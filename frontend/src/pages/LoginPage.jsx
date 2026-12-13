@@ -15,9 +15,8 @@ const DEMO_PASSWORD = 'Pikachu54!'
 function getDestination(from) {
   return typeof from === 'string' && from.startsWith('/') && !from.startsWith('//')
     ? from
-    : '/'
+    : '/patients'
 }
-
 function validate({ email, password }) {
   const errors = {}
 

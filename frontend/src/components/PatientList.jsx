@@ -1,3 +1,4 @@
+import { apiFetch } from '../api';
 import PatientStatusBadge from './PatientStatusBadge';
 import './PatientList.css';
 import { useEffect, useState } from 'react';
@@ -17,7 +18,6 @@ import {
   Typography,
 } from '@mui/material';
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? '';
 
 const getDisplayName = (name) => String(name ?? '').trim() || 'Unknown patient';
 
@@ -82,9 +82,9 @@ const PatientList = () => {
       setError(null);
 
       try {
-        const response = await fetch(`${API_BASE_URL}/api/patient`, {
+       const response = await apiFetch('/api/patient', {
           signal: controller.signal,
-        });
+         });
 
         if (!response.ok) {
           // 502/503/504 = backend unreachable or down
