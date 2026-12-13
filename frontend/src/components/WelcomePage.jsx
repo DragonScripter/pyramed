@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { useAuth } from "../context/useAuth";
 import "./WelcomePage.css";
 
 const HIGHLIGHTS = [
@@ -61,13 +62,20 @@ const TEAM_MEMBERS = [
 ];
 
 export default function WelcomePage() {
-  return (
+  const { isAuthenticated } = useAuth();
+
+    return (
     <div className="welcome">
       <header className="welcome-nav">
         <span className="welcome-brand">PyraMed</span>
         <nav aria-label="Account">
-          <Link to="/login" className="welcome-nav-link">Log in</Link>
-        </nav>
+  <Link
+    to={isAuthenticated ? "/patients" : "/login"}
+    className="welcome-nav-link"
+  >
+    {isAuthenticated ? "Patient List" : "Log in"}
+  </Link>
+</nav>
       </header>
 
       <main>
@@ -81,9 +89,12 @@ export default function WelcomePage() {
             <Link to="/demo" className="btn btn-primary">
               Try the simulation
             </Link>
-            <Link to="/login" className="btn btn-secondary">
-              Log in
-            </Link>
+            <Link
+  to={isAuthenticated ? "/patients" : "/login"}
+  className="btn btn-secondary"
+>
+  {isAuthenticated ? "Patient List" : "Log in"}
+</Link>
             <Link to="/registration" className="btn btn-secondary">
               Register
             </Link>

@@ -1,6 +1,8 @@
+
 // #Yena: This component is dedicated to displaying the patient's demographic information.
 
 import { useEffect, useState } from 'react';
+import { apiFetch } from '../api';
 import PropTypes from 'prop-types';
 import {
   Alert,
@@ -10,8 +12,6 @@ import {
   Stack,
   Typography,
 } from '@mui/material';
-
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? '';
 
 const PatientDemographicsCard = ({ patientId, onConnectionChange }) => {
   const [patientData, setPatientData] = useState(null);
@@ -30,12 +30,11 @@ const PatientDemographicsCard = ({ patientId, onConnectionChange }) => {
     const fetchPatient = async () => {
       setIsLoading(true);
       setError(null);
-
       setPatientData(null);
 
       try {
-        const response = await fetch(
-          `${API_BASE_URL}/api/patient/${encodeURIComponent(patientId)}`,
+        const response = await apiFetch(
+          `/api/patient/${encodeURIComponent(patientId)}`,
           { signal: controller.signal }
         );
 
@@ -82,7 +81,9 @@ const PatientDemographicsCard = ({ patientId, onConnectionChange }) => {
         <CardContent>
           <Stack alignItems="center" spacing={1.5}>
             <CircularProgress size={28} aria-label="Loading patient information" />
-            <Typography color="text.secondary">Loading patient information...</Typography>
+            <Typography color="text.secondary">
+              Loading patient information...
+            </Typography>
           </Stack>
         </CardContent>
       </Card>
