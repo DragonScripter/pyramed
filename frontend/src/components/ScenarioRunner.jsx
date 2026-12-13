@@ -1,6 +1,15 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { apiFetch } from '../api'
 import './ScenarioRunner.css'
+
+const PROGRESS_STORAGE_KEY = 'pyramed.guided-scenario'
+const EMPTY_PROGRESS = {
+  scenarioId: null,
+  patientId: null,
+  currentBeat: 0,
+  lastDescription: '',
+}
 
 const STEPS = [
   {
@@ -25,6 +34,31 @@ const STEPS = [
   },
 ]
 
+function readProgress() {
+  const savedProgress = window.sessionStorage.getItem(PROGRESS_STORAGE_KEY)
+  if (!savedProgress) return EMPTY_PROGRESS
+
+  try {
+    const progress = JSON.parse(savedProgress)
+    if (
+      typeof progress.scenarioId === 'string' &&
+      Number.isInteger(progress.currentBeat) &&
+      progress.currentBeat >= 0 &&
+      progress.currentBeat <= STEPS.length &&
+      (progress.patientId === null || typeof progress.patientId === 'string') &&
+      typeof progress.lastDescription === 'string'
+    ) {
+      return progress
+    }
+  } catch {
+    window.sessionStorage.removeItem(PROGRESS_STORAGE_KEY)
+    return EMPTY_PROGRESS
+  }
+
+  window.sessionStorage.removeItem(PROGRESS_STORAGE_KEY)
+  return EMPTY_PROGRESS
+}
+
 async function readResponse(response, fallbackMessage) {
   if (response.status === 404) {
     throw new Error('Scenario not found. Start a new scenario and try again.')
@@ -37,12 +71,18 @@ async function readResponse(response, fallbackMessage) {
 }
 
 export default function ScenarioRunner() {
-  const [scenarioId, setScenarioId] = useState(null)
-  const [patientId, setPatientId] = useState(null)
-  const [currentBeat, setCurrentBeat] = useState(0)
-  const [lastDescription, setLastDescription] = useState('')
+  const [progress, setProgress] = useState(readProgress)
   const [isBusy, setIsBusy] = useState(false)
   const [error, setError] = useState('')
+  const { scenarioId, patientId, currentBeat, lastDescription } = progress
+
+  useEffect(() => {
+    if (progress.scenarioId) {
+      window.sessionStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(progress))
+    } else {
+      window.sessionStorage.removeItem(PROGRESS_STORAGE_KEY)
+    }
+  }, [progress])
 
   async function startScenario() {
     setIsBusy(true)
@@ -55,10 +95,10 @@ export default function ScenarioRunner() {
       if (!body.scenarioId) {
         throw new Error('The server did not return a scenario ID.')
       }
-      setScenarioId(body.scenarioId)
-      setPatientId(null)
-      setCurrentBeat(0)
-      setLastDescription('')
+      setProgress({
+        ...EMPTY_PROGRESS,
+        scenarioId: body.scenarioId,
+      })
     } catch (requestError) {
       setError(requestError.message || 'Could not start the scenario.')
     } finally {
@@ -77,9 +117,12 @@ export default function ScenarioRunner() {
         }),
         'Could not advance the scenario',
       )
-      setCurrentBeat(body.beat)
-      setLastDescription(body.description)
-      if (body.patientId) setPatientId(body.patientId)
+      setProgress((current) => ({
+        ...current,
+        currentBeat: body.beat,
+        lastDescription: body.description,
+        patientId: body.patientId ?? current.patientId,
+      }))
     } catch (requestError) {
       setError(requestError.message || 'Could not advance the scenario.')
     } finally {
@@ -98,9 +141,12 @@ export default function ScenarioRunner() {
         }),
         'Could not restart the scenario',
       )
-      setPatientId(null)
-      setCurrentBeat(0)
-      setLastDescription('')
+      setProgress((current) => ({
+        ...current,
+        patientId: null,
+        currentBeat: 0,
+        lastDescription: '',
+      }))
     } catch (requestError) {
       setError(requestError.message || 'Could not restart the scenario.')
     } finally {
@@ -180,18 +226,18 @@ export default function ScenarioRunner() {
           )}
 
           {patientId && (
-            <a href={`/patients/${encodeURIComponent(patientId)}`} target="_blank" rel="noreferrer">
+            <Link to={`/patients/${encodeURIComponent(patientId)}`}>
               Open this patient
-            </a>
+            </Link>
           )}
           {currentBeat >= 3 && (
             <>
-              <a href="/patients" target="_blank" rel="noreferrer">
+              <Link to="/patients">
                 Open patient alert status
-              </a>
-              <a href="/clinical-analyst" target="_blank" rel="noreferrer">
+              </Link>
+              <Link to="/clinical-analyst">
                 Open operations view
-              </a>
+              </Link>
             </>
           )}
           {isComplete && <span className="scenario-runner__complete">Scenario complete</span>}

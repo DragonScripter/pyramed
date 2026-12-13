@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 
 import '@testing-library/jest-dom/vitest'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import ScenarioRunner from './ScenarioRunner'
 
 vi.mock('../api', () => ({ apiFetch: vi.fn() }))
@@ -16,7 +16,14 @@ const response = (body, ok = true) => ({
 })
 
 describe('ScenarioRunner', () => {
-  beforeEach(() => vi.clearAllMocks())
+  beforeEach(() => {
+    vi.clearAllMocks()
+    window.sessionStorage.clear()
+  })
+  afterEach(() => {
+    cleanup()
+    window.sessionStorage.clear()
+  })
 
   it('starts and advances all four persisted scenario beats', async () => {
     apiFetch
@@ -55,6 +62,7 @@ describe('ScenarioRunner', () => {
       'href',
       '/patients/patient-1',
     )
+    expect(screen.getByRole('link', { name: 'Open this patient' })).not.toHaveAttribute('target')
 
     fireEvent.click(screen.getByRole('button', { name: 'Run event 2' }))
     await screen.findByText('Normal vitals recorded without an alert.')
@@ -64,6 +72,7 @@ describe('ScenarioRunner', () => {
       'href',
       '/patients',
     )
+    expect(screen.getByRole('link', { name: 'Open patient alert status' })).not.toHaveAttribute('target')
     expect(screen.getByRole('link', { name: 'Open operations view' })).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Run event 4' }))
@@ -71,6 +80,51 @@ describe('ScenarioRunner', () => {
     expect(screen.getByText('Scenario complete')).toBeInTheDocument()
     expect(apiFetch).toHaveBeenNthCalledWith(1, '/api/scenario/start', { method: 'POST' })
     expect(apiFetch).toHaveBeenNthCalledWith(2, '/api/scenario/advance', {
+      method: 'POST',
+      body: JSON.stringify({ scenarioId: 'scenario-1' }),
+    })
+  })
+
+  it('restores scenario progress after returning from another route', async () => {
+    apiFetch
+      .mockResolvedValueOnce(response({ scenarioId: 'scenario-1' }))
+      .mockResolvedValueOnce(response({
+        beat: 1,
+        description: 'Demo patient admitted and assigned a bed.',
+        patientId: 'patient-1',
+      }))
+      .mockResolvedValueOnce(response({
+        beat: 2,
+        description: 'Normal vitals recorded without an alert.',
+        patientId: 'patient-1',
+      }))
+
+    const firstRender = render(
+      <MemoryRouter>
+        <ScenarioRunner />
+      </MemoryRouter>,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Start guided scenario' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Run event 1' }))
+    await screen.findByText('Demo patient admitted and assigned a bed.')
+    firstRender.unmount()
+
+    render(
+      <MemoryRouter>
+        <ScenarioRunner />
+      </MemoryRouter>,
+    )
+
+    expect(screen.getByText('1 of 4 events')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Open this patient' })).toHaveAttribute(
+      'href',
+      '/patients/patient-1',
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Run event 2' }))
+    expect(await screen.findByText('Normal vitals recorded without an alert.')).toBeInTheDocument()
+    expect(apiFetch).toHaveBeenNthCalledWith(3, '/api/scenario/advance', {
       method: 'POST',
       body: JSON.stringify({ scenarioId: 'scenario-1' }),
     })
