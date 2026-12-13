@@ -1,21 +1,41 @@
 // @vitest-environment jsdom
 
-import { act, cleanup, renderHook } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import usePatientVitals from './usePatientVitals';
 
 const { supabase } = vi.hoisted(() => ({
 	supabase: {
 		channel: vi.fn(),
 		removeChannel: vi.fn(),
+		from: vi.fn(),
 	},
 }));
 
 vi.mock('../supabaseClient', () => ({ supabase }));
 
+const createVitalsQuery = (result) => {
+	const query = {
+		select: vi.fn(),
+		eq: vi.fn(),
+		order: vi.fn(),
+		limit: vi.fn(),
+		maybeSingle: vi.fn().mockResolvedValue(result),
+	};
+	query.select.mockReturnValue(query);
+	query.eq.mockReturnValue(query);
+	query.order.mockReturnValue(query);
+	query.limit.mockReturnValue(query);
+	return query;
+};
+
+beforeEach(() => {
+	vi.clearAllMocks();
+	supabase.from.mockReturnValue(createVitalsQuery({ data: null, error: null }));
+});
+
 afterEach(() => {
 	cleanup();
-	vi.clearAllMocks();
 });
 
 describe('usePatientVitals', () => {
@@ -84,5 +104,22 @@ describe('usePatientVitals', () => {
 		renderHook(() => usePatientVitals(''));
 
 		expect(supabase.channel).not.toHaveBeenCalled();
+	});
+
+	it('loads the latest saved reading when subscribing to an existing patient', async () => {
+		const latestVital = {
+			patient_id: 'patient-123',
+			heart_rate: 131,
+			spo2: 98,
+			recorded_at: '2026-12-13T20:00:00Z',
+		};
+		supabase.from.mockReturnValue(
+			createVitalsQuery({ data: latestVital, error: null })
+		);
+
+		const { result } = renderHook(() => usePatientVitals('patient-123'));
+
+		await waitFor(() => expect(result.current).toEqual(latestVital));
+		expect(supabase.from).toHaveBeenCalledWith('vitals');
 	});
 });

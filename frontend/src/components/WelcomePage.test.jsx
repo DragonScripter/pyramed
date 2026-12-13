@@ -27,6 +27,12 @@ describe('WelcomePage', () => {
     expect(screen.getByRole('list')).toHaveClass('welcome-how-to-steps')
     expect(screen.getAllByRole('listitem')).toHaveLength(4)
     expect(
+      screen.getByRole('link', { name: 'Run guided scenario' }),
+    ).toHaveAttribute('href', '/scenario')
+    expect(
+      screen.getByRole('link', { name: 'Preview telemetry' }),
+    ).toHaveAttribute('href', '/demo')
+    expect(
       screen.getByRole('heading', { name: 'Register a simulated patient' }),
     ).toBeInTheDocument()
     expect(
