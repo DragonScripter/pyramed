@@ -7,6 +7,7 @@ import {
   setUnauthorizedHandler,
 } from '../auth/authSession'
 import { AuthContext } from './authContext'
+import { supabase } from '../supabaseClient'
 
 const emptySession = {
   user: null,
@@ -34,6 +35,7 @@ export function AuthProvider({ children }) {
 
   const clearSession = useCallback(
     ({ redirect = false } = {}) => {
+      void supabase.auth.signOut({ scope: 'local' })
       clearAccessToken()
       setSession(emptySession)
 
@@ -60,6 +62,14 @@ export function AuthProvider({ children }) {
 
         if (!expiryTime || expiryTime <= Date.now()) {
           throw new Error('The server returned an expired login session.')
+        }
+
+        const { error: supabaseSessionError } = await supabase.auth.setSession({
+          access_token: loginResult.accessToken,
+          refresh_token: loginResult.refreshToken,
+        })
+        if (supabaseSessionError) {
+          throw supabaseSessionError
         }
 
         setAccessToken(loginResult.accessToken)

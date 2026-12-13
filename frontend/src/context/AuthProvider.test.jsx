@@ -8,16 +8,27 @@ import { getAccessToken } from '../auth/authSession'
 import { AuthProvider } from './AuthProvider'
 import { useAuth } from './useAuth'
 
-const { getCurrentUser, loginRequest, logoutRequest } = vi.hoisted(() => ({
+const { getCurrentUser, loginRequest, logoutRequest, setSupabaseSession, signOut } = vi.hoisted(() => ({
   getCurrentUser: vi.fn(),
   loginRequest: vi.fn(),
   logoutRequest: vi.fn(),
+  setSupabaseSession: vi.fn().mockResolvedValue({ error: null }),
+  signOut: vi.fn().mockResolvedValue({ error: null }),
 }))
 
 vi.mock('../auth/authApi', () => ({
   getCurrentUser,
   login: loginRequest,
   logout: logoutRequest,
+}))
+
+vi.mock('../supabaseClient', () => ({
+  supabase: {
+    auth: {
+      setSession: setSupabaseSession,
+      signOut,
+    },
+  },
 }))
 
 function AuthControls() {
@@ -60,6 +71,7 @@ function renderProvider(initialPath = '/patients') {
 function mockLogin(expiresAt = new Date(Date.now() + 60_000).toISOString()) {
   loginRequest.mockResolvedValue({
     accessToken: 'signed-token',
+    refreshToken: 'refresh-token',
     expiresIn: Math.max(1, Math.ceil((Date.parse(expiresAt) - Date.now()) / 1000)),
   })
   getCurrentUser.mockResolvedValue({
@@ -84,6 +96,10 @@ describe('AuthProvider', () => {
     expect(screen.getByTestId('role')).toHaveTextContent('Provider')
     expect(getAccessToken()).toBe('signed-token')
     expect(getCurrentUser).toHaveBeenCalledOnce()
+    expect(setSupabaseSession).toHaveBeenCalledWith({
+      access_token: 'signed-token',
+      refresh_token: 'refresh-token',
+    })
   })
 
   it('clears the session and redirects to login when it expires', async () => {
@@ -101,6 +117,7 @@ describe('AuthProvider', () => {
     expect(screen.getByTestId('authenticated')).toHaveTextContent('false')
     expect(screen.getByTestId('path')).toHaveTextContent('/login')
     expect(getAccessToken()).toBeNull()
+    expect(signOut).toHaveBeenCalled()
   })
 
   it('logs out locally even when the logout request succeeds asynchronously', async () => {
@@ -113,8 +130,9 @@ describe('AuthProvider', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Sign out' }))
 
     await waitFor(() => expect(screen.getByTestId('authenticated')).toHaveTextContent('false'))
-    expect(screen.getByTestId('path')).toHaveTextContent('/login')
+    await waitFor(() => expect(screen.getByTestId('path')).toHaveTextContent('/login'))
     expect(getAccessToken()).toBeNull()
+    expect(signOut).toHaveBeenCalledWith({ scope: 'local' })
   })
 
   it('merges profile updates into the authenticated user', async () => {
