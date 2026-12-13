@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import PropTypes from 'prop-types'
+import { apiFetch } from '../api'
 import { groupBedOverviewRows, sortBedOverviewRows } from './bedOverviewUtils'
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? ''
 const REFRESH_INTERVAL_MS = 15_000
 
 const columns = [
@@ -43,7 +43,7 @@ function BedOverviewTable({ refreshIntervalMs = REFRESH_INTERVAL_MS }) {
 
     const loadBedOverview = async () => {
       try {
-        const response = await fetch(`${API_BASE_URL}/api/operations/bed-overview`, {
+        const response = await apiFetch('/api/operations/bed-overview', {
           signal: controller.signal,
         })
 

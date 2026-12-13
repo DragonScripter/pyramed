@@ -20,10 +20,10 @@ export default function useBodyComposition(patientId, from, to) {
     if (to) params.set('to', `${to}T23:59:59`);
     const qs = params.toString();
 
- apiFetch(
-  `/api/patients/${patientId}/body-composition${qs ? `?${qs}` : ''}`,
-  { signal: controller.signal },
-)
+    apiFetch(
+      `/api/patients/${patientId}/body-composition${qs ? `?${qs}` : ''}`,
+      { signal: controller.signal },
+    )
       .then(async (res) => {
         if (!res.ok) {
           const body = await res.json().catch(() => null);

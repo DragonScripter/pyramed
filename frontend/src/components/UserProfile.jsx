@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { apiFetch } from '../api'
 import { useAuth } from '../context/useAuth'
-
+import { Link } from 'react-router-dom'
+import './UserProfile.css'
 async function readError(response) {
   const body = await response.json().catch(() => null)
   return body?.message ?? `Request failed (${response.status})`
@@ -38,7 +39,7 @@ function validateProfile({ name }) {
 }
 
 export default function UserProfile() {
-  const { user: authenticatedUser, updateUser } = useAuth()
+  const { user: authenticatedUser, updateUser, logout } = useAuth()
   const [form, setForm] = useState({ name: '' })
   const [errors, setErrors] = useState({})
   const [editing, setEditing] = useState(false)
@@ -85,56 +86,78 @@ export default function UserProfile() {
 
   if (!user) return <p role="alert">Error: Please sign in to view your profile.</p>
 
-  return (
-    <div className="user-profile">
-      <h1>My Profile</h1>
+    return (
+    <main className="user-profile">
+      <div className="user-profile__card">
+        <h1>My Profile</h1>
 
-      {feedback && (
-        <div role="alert" className={`banner banner-${feedback.type}`}>
-          {feedback.message}
-        </div>
-      )}
-
-      <div className="avatar">
-        {user.avatarUrl ? (
-          <img src={user.avatarUrl} alt={`${user.name}'s avatar`} width={96} height={96} />
-        ) : (
-          <div aria-hidden="true">{user.name.charAt(0).toUpperCase()}</div>
+        {feedback && (
+          <div role="alert" className={`banner banner-${feedback.type}`}>
+            {feedback.message}
+          </div>
         )}
-      </div>
 
-      {!editing ? (
-        <div>
-          <p><strong>Name:</strong> {user.name}</p>
-          <p><strong>Email:</strong> {user.email}</p>
-          <p><strong>Role:</strong> {user.role}</p>
-          <button onClick={() => {
-            setFeedback(null)
-            setForm({ name: user.name })
-            setEditing(true)
-          }}>
-            Edit
-          </button>
+        <div className="user-profile__avatar">
+          {user.avatarUrl ? (
+            <img src={user.avatarUrl} alt={`${user.name}'s avatar`} width={96} height={96} />
+          ) : (
+            <div aria-hidden="true">
+              {(user.name || user.email).charAt(0).toUpperCase()}
+            </div>
+          )}
         </div>
-      ) : (
-        <form onSubmit={handleSubmit} noValidate>
-          <label>
-            Name
-            <input name="name" value={form.name} onChange={handleChange} />
-          </label>
-          {errors.name && <span className="field-error">{errors.name}</span>}
 
-          <label>
-            Email (managed by your account)
-            <input name="email" type="email" value={user.email} disabled />
-          </label>
+        {!editing ? (
+          <div className="user-profile__details">
+            <p><strong>Name:</strong> {user.name || 'Not set'}</p>
+            <p><strong>Email:</strong> {user.email}</p>
+            <p><strong>Role:</strong> {user.role}</p>
+            <div className="user-profile__actions">
+              <button
+                type="button"
+                onClick={() => {
+                  setFeedback(null)
+                  setForm({ name: user.name })
+                  setEditing(true)
+                }}
+              >
+                Edit name
+              </button>
+              <button type="button" className="secondary" onClick={logout}>
+                Log out
+              </button>
+            </div>
+          </div>
+        ) : (
+          <form onSubmit={handleSubmit} noValidate className="user-profile__form">
+            <label>
+              Name
+              <input name="name" value={form.name} onChange={handleChange} />
+            </label>
+            {errors.name && <span className="field-error">{errors.name}</span>}
 
-          <p><strong>Role:</strong> {user.role} (read-only)</p>
+            <label>
+              Email (managed by your account)
+              <input name="email" type="email" value={user.email} disabled />
+            </label>
 
-          <button type="submit" disabled={saving}>{saving ? 'Saving...' : 'Save'}</button>
-          <button type="button" onClick={handleCancel} disabled={saving}>Cancel</button>
-        </form>
-      )}
-    </div>
+            <p><strong>Role:</strong> {user.role} (read-only)</p>
+
+            <div className="user-profile__actions">
+              <button type="submit" disabled={saving}>
+                {saving ? 'Saving...' : 'Save'}
+              </button>
+              <button type="button" className="secondary" onClick={handleCancel} disabled={saving}>
+                Cancel
+              </button>
+            </div>
+          </form>
+        )}
+
+        <p className="user-profile__back">
+          <Link to="/patients">Back to patient list</Link>
+        </p>
+      </div>
+    </main>
   )
 }
