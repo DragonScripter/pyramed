@@ -65,7 +65,7 @@ describe('LoginPage', () => {
   })
 
   it('submits normalized credentials and returns to the requested internal path', async () => {
-    login.mockResolvedValue({ id: 'user-1', role: 'PHYSICIAN' })
+    login.mockResolvedValue({ id: 'user-1', role: 'Provider' })
     useAuth.mockReturnValue({ isAuthenticated: false, isLoading: false, login })
     renderLogin({ pathname: '/login', state: { from: '/body-composition' } })
 
@@ -82,5 +82,17 @@ describe('LoginPage', () => {
       email: 'clinician@example.com',
       password: 'secret',
     })
+  })
+
+  it('uses the normal login flow for a selected demo persona', async () => {
+    login.mockResolvedValue({ id: 'admin-1', role: 'Administrator' })
+    renderLogin()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Log in as Administrator' }))
+
+    await waitFor(() => expect(login).toHaveBeenCalledWith({
+      email: 'admin@pyramed.demo',
+      password: 'Pikachu54!',
+    }))
   })
 })

@@ -25,6 +25,14 @@ const { channel, supabase } = vi.hoisted(() => {
 
 vi.mock('./supabaseClient', () => ({ supabase }))
 vi.mock('./components/PatientDemographicsCard', () => ({ default: () => null }))
+vi.mock('./context/useAuth', () => ({
+  useAuth: () => ({
+    user: { role: 'Administrator' },
+    isAuthenticated: true,
+    isLoading: false,
+    logout: vi.fn(),
+  }),
+}))
 
 afterEach(() => {
   cleanup()
@@ -51,6 +59,9 @@ describe('telemetry route navigation', () => {
     fireEvent.click(screen.getByRole('link', { name: 'Live Bedside Chart' }))
 
     expect(screen.getAllByText('--')).toHaveLength(2)
+    expect(screen.getByRole('note', { name: 'Simulation data notice' })).toHaveTextContent(
+      'Simulated data only',
+    )
   })
 
   it('shows and clears alert evidence from the demo telemetry stream', async () => {

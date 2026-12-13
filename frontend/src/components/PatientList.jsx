@@ -1,3 +1,4 @@
+import { apiFetch } from '../api';
 import PatientStatusBadge from './PatientStatusBadge';
 import './PatientList.css';
 import { useEffect, useState } from 'react';
@@ -83,7 +84,7 @@ const PatientList = () => {
       try {
         const response = await apiFetch('/api/patient', {
           signal: controller.signal,
-        });
+         });
 
         if (!response.ok) {
           // 502/503/504 = backend unreachable or down

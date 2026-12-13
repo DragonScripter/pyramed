@@ -1,6 +1,8 @@
+
 // #Yena: This component is dedicated to displaying the patient's demographic information.
 
 import { useEffect, useState } from 'react';
+import { apiFetch } from '../api';
 import PropTypes from 'prop-types';
 import { apiFetch } from '../api';
 import {
@@ -29,7 +31,6 @@ const PatientDemographicsCard = ({ patientId, onConnectionChange }) => {
     const fetchPatient = async () => {
       setIsLoading(true);
       setError(null);
-
       setPatientData(null);
 
       try {
@@ -81,7 +82,9 @@ const PatientDemographicsCard = ({ patientId, onConnectionChange }) => {
         <CardContent>
           <Stack alignItems="center" spacing={1.5}>
             <CircularProgress size={28} aria-label="Loading patient information" />
-            <Typography color="text.secondary">Loading patient information...</Typography>
+            <Typography color="text.secondary">
+              Loading patient information...
+            </Typography>
           </Stack>
         </CardContent>
       </Card>

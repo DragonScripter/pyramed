@@ -23,6 +23,10 @@ import './App.css'
 import RoleManagement from './pages/RoleManagement'
 import ProtectedRoute from './components/ProtectedRoute'
 import NotAuthorized from './pages/NotAuthorized'
+import UserManagement from './pages/UserManagement'
+import AccessLedger from './pages/AccessLedger'
+import SimulationDataBanner from './components/SimulationDataBanner'
+import { PERMISSIONS, ROLES } from './config/roles'
 const demoVitals = [
   { heartRate: 72, spO2: 98 },
   { heartRate: 72, spO2: 89 },
@@ -43,7 +47,11 @@ const subscribeToDemoVitals = (onUpdate) => {
   return () => window.clearInterval(intervalId)
 }
 
-function BedsideChart({ defaultPatientId, demoTelemetry = false }) {
+function BedsideChart({
+  defaultPatientId,
+  demoTelemetry = false,
+  publicDemo = false,
+}) {
   const [alarmState, setAlarmState] = useState({
     isAlarmActive: false,
     violations: [],
@@ -67,7 +75,7 @@ function BedsideChart({ defaultPatientId, demoTelemetry = false }) {
   const { id } = useParams()
 
   // Use the URL ID, or fall back to the default patient ID
-  const patientId = id ?? defaultPatientId
+  const patientId = publicDemo ? null : (id ?? defaultPatientId)
   const latestPatientVital = usePatientVitals(demoTelemetry ? null : patientId)
   const { evaluation } = useCdsEvaluation(demoTelemetry ? null : patientId)
   return (
@@ -87,15 +95,17 @@ function BedsideChart({ defaultPatientId, demoTelemetry = false }) {
         </span>
       </header>
 
-      <section
-        className="bedside-chart__patient"
-        aria-label="Patient demographics"
-      >
-        <PatientDemographicsCard
-          patientId={patientId}
-          onConnectionChange={setIsPatientConnected}
-        />
-      </section>
+      {!publicDemo && (
+        <section
+          className="bedside-chart__patient"
+          aria-label="Patient demographics"
+        >
+          <PatientDemographicsCard
+            patientId={patientId}
+            onConnectionChange={setIsPatientConnected}
+          />
+        </section>
+      )}
 
       <section
         className="bedside-chart__telemetry"
@@ -136,11 +146,16 @@ function App() {
   return (
     <ActivityLogProvider>
       <ToastProvider>
+        <SimulationDataBanner />
         <HamburgerMenu patientId={patientId} />
         <Routes>
           <Route path="/" element={<WelcomePage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/not-authorized" element={<NotAuthorized />} />
+          <Route
+            path="/demo"
+            element={<BedsideChart demoTelemetry={true} publicDemo={true} />}
+          />
 
           <Route element={<ProtectedRoute />}>
             <Route path="/bedside" element={<BedsideChart defaultPatientId={patientId} />} />
@@ -152,12 +167,17 @@ function App() {
             <Route path="/clinical-analyst" element={<ClinicalAnalystTerminal />} />
           </Route>
 
-          <Route element={<ProtectedRoute allowedRoles={['admin', 'nurse']} />}>
+          <Route element={<ProtectedRoute requiredPermission={PERMISSIONS.PATIENTS_WRITE} />}>
             <Route path="/registration" element={<Registration />} />
           </Route>
 
-          <Route element={<ProtectedRoute allowedRoles={['admin']} />}>
+          <Route element={<ProtectedRoute allowedRoles={[ROLES.ADMINISTRATOR]} requiredPermission={PERMISSIONS.ROLES_WRITE} />}>
             <Route path="/admin/roles" element={<RoleManagement />} />
+            <Route path="/access-ledger" element={<AccessLedger />} />
+          </Route>
+
+          <Route element={<ProtectedRoute requiredPermission={PERMISSIONS.USERS_READ} />}>
+            <Route path="/admin/users" element={<UserManagement />} />
           </Route>
 
           <Route path="*" element={<p>Page not found</p>} />

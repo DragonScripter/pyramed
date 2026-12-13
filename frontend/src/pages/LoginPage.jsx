@@ -4,13 +4,19 @@ import { useAuth } from '../context/useAuth'
 import './LoginPage.css'
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const DEMO_PERSONAS = [
+  { label: 'Clerk', email: 'clerk@pyramed.demo' },
+  { label: 'Provider', email: 'provider@pyramed.demo' },
+  { label: 'Analyst', email: 'analyst@pyramed.demo' },
+  { label: 'Administrator', email: 'admin@pyramed.demo' },
+]
+const DEMO_PASSWORD = 'Pikachu54!'
 
 function getDestination(from) {
   return typeof from === 'string' && from.startsWith('/') && !from.startsWith('//')
     ? from
-    : '/'
+    : '/patients'
 }
-
 function validate({ email, password }) {
   const errors = {}
 
@@ -68,6 +74,25 @@ export default function LoginPage() {
         setSubmitError('Invalid email or password.')
       } else if (error?.status === 403) {
         setSubmitError('Your account is not authorized to access PyraMed.')
+      } else {
+        setSubmitError(error?.message || 'Unable to sign in. Please try again.')
+      }
+    }
+  }
+
+  async function handlePersonaLogin(email) {
+    setSubmitError('')
+    setErrors({})
+    setForm({ email, password: DEMO_PASSWORD })
+
+    try {
+      await login({ email, password: DEMO_PASSWORD })
+      navigate(destination, { replace: true })
+    } catch (error) {
+      if (error?.status === 401) {
+        setSubmitError('The selected demo account could not sign in.')
+      } else if (error?.status === 403) {
+        setSubmitError('The selected demo account is not authorized to access PyraMed.')
       } else {
         setSubmitError(error?.message || 'Unable to sign in. Please try again.')
       }
@@ -132,6 +157,24 @@ export default function LoginPage() {
             {isLoading ? 'Signing in...' : 'Sign in'}
           </button>
         </form>
+
+        <section className="demo-personas" aria-labelledby="demo-personas-title">
+          <h2 id="demo-personas-title">Demo personas</h2>
+          <p>Use a seeded account to explore the role-specific experience.</p>
+          <div className="demo-personas__actions">
+            {DEMO_PERSONAS.map((persona) => (
+              <button
+                className="demo-personas__button"
+                disabled={isLoading}
+                key={persona.email}
+                onClick={() => handlePersonaLogin(persona.email)}
+                type="button"
+              >
+                {isLoading ? 'Signing in...' : `Log in as ${persona.label}`}
+              </button>
+            ))}
+          </div>
+        </section>
       </section>
     </main>
   )

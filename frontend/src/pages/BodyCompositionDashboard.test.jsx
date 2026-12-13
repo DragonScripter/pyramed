@@ -14,7 +14,18 @@ vi.mock('../supabaseClient', () => ({
   },
 }))
 
-vi.mock('../components/PatientDemographicsCard', () => ({ default: () => null }))
+vi.mock('../context/useAuth', () => ({
+  useAuth: () => ({
+    user: { role: 'Administrator' },
+    isAuthenticated: true,
+    isLoading: false,
+    logout: vi.fn(),
+  }),
+}))
+
+vi.mock('../components/PatientDemographicsCard', () => ({
+  default: () => null,
+}))
 
 const patients = [
   { patientId: 'patient-1', name: 'Alex Morgan' },
@@ -24,10 +35,22 @@ const patients = [
 beforeEach(() => {
   vi.stubGlobal(
     'fetch',
-    vi.fn().mockResolvedValue({
+    vi.fn().mockImplementation(async (url) => ({
       ok: true,
-      json: async () => patients,
-    }),
+      json: async () =>
+        String(url).includes('/body-composition')
+          ? {
+              points: [
+                {
+                  measuredAt: new Date().toISOString(),
+                  bmi: 24.5,
+                  bodyFatPercent: 22.5,
+                  muscleMassKg: 32,
+                },
+              ],
+            }
+          : patients,
+    })),
   )
 })
 
@@ -73,17 +96,25 @@ describe('Body Composition Dashboard navigation', () => {
         'Ready to request body composition for Sam Taylor over Last 7 days.',
       ),
     ).toBeInTheDocument()
+
     expect(
       screen.getByLabelText('Body composition analysis results'),
     ).toHaveAttribute('data-patient-id', 'patient-2')
+
     expect(
       screen.getByLabelText('Body composition analysis results'),
     ).toHaveAttribute('data-time-range', '7d')
+
     expect(
-      screen.getByRole('heading', { name: 'Composition overview' }),
+      await screen.findByRole('heading', {
+        name: 'Body Composition Summary',
+      }),
     ).toBeInTheDocument()
+
     expect(
-      screen.getByRole('heading', { name: 'Body composition trends' }),
+      await screen.findByRole('heading', {
+        name: 'Body Composition Trends',
+      }),
     ).toBeInTheDocument()
   })
 
@@ -103,15 +134,19 @@ describe('Body Composition Dashboard navigation', () => {
 
     expect(startDate).toHaveValue('2026-10-01')
     expect(endDate).toHaveValue('2026-10-31')
+
     expect(
       screen.getByLabelText('Body composition analysis results'),
     ).toHaveAttribute('data-time-range', 'custom')
+
     expect(
       screen.getByLabelText('Body composition analysis results'),
     ).toHaveAttribute('data-start-date', '2026-10-01')
+
     expect(
       screen.getByLabelText('Body composition analysis results'),
     ).toHaveAttribute('data-end-date', '2026-10-31')
+
     expect(
       screen.getByLabelText('Body composition analysis results'),
     ).toHaveAttribute('data-request-ready', 'false')
@@ -148,6 +183,7 @@ describe('Body Composition Dashboard navigation', () => {
     expect(screen.getByRole('alert')).toHaveTextContent(
       'Custom range dates cannot be in the future.',
     )
+
     expect(
       screen.getByLabelText('Body composition analysis results'),
     ).toHaveAttribute('data-request-ready', 'false')

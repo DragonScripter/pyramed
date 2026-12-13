@@ -63,29 +63,35 @@ const TEAM_MEMBERS = [
 
 export default function WelcomePage() {
   const { user, isAuthenticated, logout } = useAuth();
+
   return (
-        <div className="welcome">
-        <header className="welcome-nav">
-          <span className="welcome-brand">PyraMed</span>
-          <nav aria-label="Account" className="welcome-nav-actions">
-            {isAuthenticated ? (
-              <>
-                <Link to="/profile" className="welcome-nav-link">
-                  {user?.email ?? "My profile"}
-                </Link>
-                <button
-                  type="button"
-                  className="welcome-nav-link welcome-nav-button"
-                  onClick={logout}
-                >
-                  Log out
-                </button>
-              </>
-            ) : (
-              <Link to="/login" className="welcome-nav-link">Log in</Link>
-            )}
-          </nav>
-        </header>
+    <div className="welcome">
+      <header className="welcome-nav">
+        <span className="welcome-brand">PyraMed</span>
+        <nav aria-label="Account" className="welcome-nav-actions">
+          {isAuthenticated ? (
+            <>
+              <Link to="/patients" className="welcome-nav-link">
+                Patient List
+              </Link>
+              <Link to="/profile" className="welcome-nav-link">
+                {user?.email ?? "My profile"}
+              </Link>
+              <button
+                type="button"
+                className="welcome-nav-link welcome-nav-button"
+                onClick={logout}
+              >
+                Log out
+              </button>
+            </>
+          ) : (
+            <Link to="/login" className="welcome-nav-link">
+              Log in
+            </Link>
+          )}
+        </nav>
+      </header>
 
       <main>
         <section className="welcome-hero" aria-labelledby="hero-title">
@@ -95,8 +101,18 @@ export default function WelcomePage() {
             systems work together, and what happens when one of them changes.
           </p>
           <div className="welcome-cta">
-            <Link to="/login" className="btn btn-primary">Log in</Link>
-            <Link to="/register" className="btn btn-secondary">Register</Link>
+            <Link to="/demo" className="btn btn-primary">
+              Try the simulation
+            </Link>
+            <Link
+              to={isAuthenticated ? "/patients" : "/login"}
+              className="btn btn-secondary"
+            >
+              {isAuthenticated ? "Patient List" : "Log in"}
+            </Link>
+            <Link to="/registration" className="btn btn-secondary">
+              Register
+            </Link>
           </div>
         </section>
 
