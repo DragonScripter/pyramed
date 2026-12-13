@@ -14,6 +14,15 @@ var builder = WebApplication.CreateBuilder(args);
 // Fetch Supabase keys from appsettings.json
 var supabaseUrl = builder.Configuration["Supabase:Url"] ?? "";
 var supabaseKey = builder.Configuration["Supabase:Key"] ?? "";
+var auditConnectionString = builder.Configuration.GetConnectionString("Default");
+
+if (string.IsNullOrWhiteSpace(auditConnectionString))
+{
+    throw new InvalidOperationException(
+        "Missing database configuration. Set ConnectionStrings:Default in " +
+        "backend/appsettings.Development.json or set the " +
+        "ConnectionStrings__Default environment variable before starting the API.");
+}
 
 
 
@@ -130,7 +139,7 @@ builder.Services.AddSingleton<backend.Services.CdsValidationEngine>();
 builder.Services.AddScoped<IBodyCompositionService, BodyCompositionService>();
 //ticket 25 audit log
 builder.Services.AddDbContext<AuditDbContext>(o =>
-    o.UseNpgsql(builder.Configuration.GetConnectionString("Default"))); 
+    o.UseNpgsql(auditConnectionString));
 
 builder.Services.AddScoped<IAuditLogRepository, AuditLogRepository>();
 builder.Services.AddScoped<IStaffUserResolver, SupabaseStaffUserResolver>();

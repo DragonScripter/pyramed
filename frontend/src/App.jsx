@@ -57,8 +57,6 @@ function BedsideChart({
     isAlarmActive: false,
     violations: [],
   })
-  const [isPatientConnected, setIsPatientConnected] = useState(false)
-
   const handleAlertEvent = useAlertEventBridge({
     // TODO: Connect to the global toast provider (Ticket 21, Subtask 1).
     // TODO: Connect to the activity log (Ticket 21, Subtask 2).
@@ -77,8 +75,22 @@ function BedsideChart({
 
   // Use the URL ID, or fall back to the default patient ID
   const patientId = publicDemo ? null : (id ?? defaultPatientId)
-  const latestPatientVital = usePatientVitals(demoTelemetry ? null : patientId)
+  const {
+    payload: latestPatientVital,
+    status: telemetryStatus,
+  } = usePatientVitals(demoTelemetry ? null : patientId)
   const { evaluation } = useCdsEvaluation(demoTelemetry ? null : patientId)
+  const telemetryLabel = demoTelemetry
+    ? 'Demo telemetry active'
+    : telemetryStatus === 'connected'
+      ? 'Live telemetry connected'
+      : telemetryStatus === 'error'
+        ? 'Live telemetry unavailable'
+        : telemetryStatus === 'disconnected'
+          ? 'Live telemetry disconnected'
+          : patientId
+            ? 'Connecting live telemetry...'
+            : 'No patient selected'
   return (
     <main className="bedside-chart">
       <header className="bedside-chart__header">
@@ -88,11 +100,7 @@ function BedsideChart({
         </div>
 
         <span className="bedside-chart__status">
-          {demoTelemetry
-            ? 'Demo telemetry active'
-            : isPatientConnected
-              ? 'Live telemetry connected'
-              : 'No telemetry connected'}
+          {telemetryLabel}
         </span>
       </header>
 
@@ -103,7 +111,6 @@ function BedsideChart({
         >
           <PatientDemographicsCard
             patientId={patientId}
-            onConnectionChange={setIsPatientConnected}
           />
         </section>
       )}
