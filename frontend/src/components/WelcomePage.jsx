@@ -174,7 +174,6 @@ export default function WelcomePage() {
         <section className="welcome-team" aria-labelledby="team-title">
           <div className="welcome-section-heading">
             <p className="welcome-section-eyebrow">Team</p>
-            <h2 id="team-title">Built by a multidisciplinary team</h2>
             <p>
               PyraMed brings together product, engineering, cloud, and quality
               assurance expertise to model connected hospital operations.
